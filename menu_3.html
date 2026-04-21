@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl" id="htmlRoot">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<title>תפריט המסעדה</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+:root {
+  --gold: #C9A84C; --gold-light: #E8CC7A;
+  --dark: #1A1208; --dark2: #2C1F0A;
+  --cream: #F7F0E3; --muted: #7A6040; --fs: 1rem;
+}
+body.big-text { --fs: 1.2rem; }
+body.bigger-text { --fs: 1.4rem; }
+body.high-contrast { --dark:#000; --dark2:#111; --cream:#fff; --gold:#FFD700; --muted:#aaa; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family:'Heebo',sans-serif; background:var(--dark); color:var(--cream);
+  min-height:100vh; direction:rtl; font-size:var(--fs); transition:font-size 0.2s;
+}
+body.ltr-lang { direction:ltr; }
+
+/* PROMO */
+.promo-overlay {
+  position:fixed; inset:0; z-index:999;
+  background:rgba(0,0,0,0.8);
+  display:flex; align-items:center; justify-content:center; padding:1.5rem;
+}
+.promo-box {
+  background:var(--dark2); border:2px solid var(--gold);
+  border-radius:20px; padding:2rem 1.5rem 1.5rem;
+  max-width:360px; width:100%; text-align:center; position:relative;
+  animation:slideUp 0.35s ease;
+}
+@keyframes slideUp { from{transform:translateY(30px);opacity:0} to{transform:translateY(0);opacity:1} }
+.promo-star { font-size:2.5rem; margin-bottom:0.6rem; display:block; }
+.promo-title { font-size:1.35rem; font-weight:900; color:var(--gold); margin-bottom:1rem; line-height:1.4; }
+.promo-body { font-size:0.93rem; color:var(--cream); line-height:1.8; margin-bottom:0.6rem; }
+.promo-body strong { color:var(--gold); }
+.promo-wa {
+  display:inline-flex; align-items:center; gap:0.4rem;
+  background:#25D366; color:#fff; border-radius:30px;
+  padding:0.55rem 1.3rem; font-size:0.95rem; font-weight:700;
+  text-decoration:none; margin:0.6rem 0 1rem; transition:opacity 0.2s;
+}
+.promo-wa:hover { opacity:0.88; }
+.promo-skip {
+  display:block; width:100%; background:none;
+  border:1px solid rgba(201,168,76,0.35); border-radius:30px;
+  padding:0.55rem 2rem; color:var(--muted); font-family:'Heebo',sans-serif;
+  font-size:0.88rem; cursor:pointer; transition:border-color 0.2s,color 0.2s;
+}
+.promo-skip:hover { border-color:var(--gold); color:var(--cream); }
+
+/* ACCESSIBILITY */
+.acc-toggle {
+  position:fixed; top:50%; right:0; transform:translateY(-50%);
+  z-index:200; background:var(--gold); color:var(--dark);
+  border:none; border-radius:10px 0 0 10px;
+  width:36px; padding:12px 6px; cursor:pointer;
+  font-size:1.1rem; box-shadow:-2px 0 12px rgba(0,0,0,0.35);
+  display:flex; flex-direction:column; align-items:center;
+  writing-mode:vertical-rl; gap:4px;
+}
+.acc-panel {
+  position:fixed; top:0; right:-270px; width:270px; height:100%;
+  z-index:300; background:var(--dark2);
+  border-left:1px solid rgba(201,168,76,0.25);
+  padding:1.5rem 1rem; transition:right 0.3s ease; overflow-y:auto;
+}
+.acc-panel.open { right:0; }
+.acc-panel-title {
+  font-size:1rem; font-weight:700; color:var(--gold);
+  margin-bottom:1.2rem; padding-bottom:0.5rem;
+  border-bottom:1px solid rgba(201,168,76,0.2);
+  display:flex; justify-content:space-between; align-items:center;
+}
+.acc-close { background:none; border:none; color:var(--muted); font-size:1.1rem; cursor:pointer; padding:2px 6px; }
+.acc-section-label { font-size:0.68rem; color:var(--muted); letter-spacing:2px; margin:1rem 0 0.4rem; text-transform:uppercase; }
+.acc-btn {
+  display:flex; align-items:center; gap:0.6rem;
+  width:100%; padding:0.6rem 0.8rem; margin-bottom:0.4rem;
+  background:rgba(201,168,76,0.07); border:1px solid rgba(201,168,76,0.12);
+  border-radius:10px; color:var(--cream);
+  font-family:'Heebo',sans-serif; font-size:0.88rem;
+  cursor:pointer; text-align:right; transition:background 0.2s,border-color 0.2s;
+}
+.acc-btn:hover,.acc-btn.active { background:rgba(201,168,76,0.2); border-color:var(--gold); }
+.acc-btn .icon { font-size:0.95rem; flex-shrink:0; }
+
+/* HERO */
+.hero {
+  background:linear-gradient(160deg,var(--dark2) 0%,var(--dark) 60%);
+  padding:2.5rem 1.5rem 2rem; text-align:center;
+  border-bottom:1px solid rgba(201,168,76,0.25); position:relative;
+}
+.kosher-badge {
+  display:inline-flex; align-items:center; gap:0.35rem;
+  background:rgba(201,168,76,0.1); border:1px solid rgba(201,168,76,0.3);
+  border-radius:20px; padding:0.3rem 0.9rem;
+  font-size:0.75rem; color:var(--gold); margin-bottom:0.9rem; letter-spacing:0.5px;
+}
+.logo-ring {
+  width:90px; height:90px; border-radius:50%; border:2px solid var(--gold);
+  display:flex; align-items:center; justify-content:center;
+  margin:0 auto 1rem; background:var(--dark2); position:relative;
+}
+.logo-ring::before { content:''; position:absolute; inset:4px; border-radius:50%; border:1px solid rgba(201,168,76,0.3); }
+.logo-flame { font-size:38px; line-height:1; }
+.restaurant-name { font-size:2rem; font-weight:900; color:var(--gold); letter-spacing:2px; margin-bottom:0.2rem; }
+.restaurant-sub { font-size:0.85rem; color:var(--muted); font-weight:300; letter-spacing:3px; margin-bottom:1.5rem; }
+.qr-section { background:var(--dark2); border:1px solid rgba(201,168,76,0.2); border-radius:16px; padding:1.2rem; display:inline-block; }
+.qr-wrapper { position:relative; width:140px; height:140px; margin:0 auto; }
+#qrcode { border-radius:8px; overflow:hidden; }
+#qrcode canvas,#qrcode img { border-radius:8px; }
+.qr-logo-overlay {
+  position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+  width:34px; height:34px; background:var(--dark); border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  border:2px solid var(--gold); font-size:16px; z-index:10;
+}
+.qr-label { font-size:0.7rem; color:var(--muted); text-align:center; margin-top:0.6rem; }
+
+/* CAT BAR */
+.cat-bar {
+  position:sticky; top:0; z-index:100; background:var(--dark);
+  border-bottom:1px solid rgba(201,168,76,0.2);
+  padding:0 0.5rem; display:flex; gap:0;
+  overflow-x:auto; scrollbar-width:none; -webkit-overflow-scrolling:touch;
+}
+.cat-bar::-webkit-scrollbar { display:none; }
+.cat-btn {
+  flex:1; min-width:fit-content; padding:0.75rem 0.85rem;
+  font-family:'Heebo',sans-serif; font-size:0.82rem; font-weight:500;
+  color:var(--muted); background:none; border:none;
+  border-bottom:2px solid transparent; cursor:pointer;
+  white-space:nowrap; transition:all 0.2s;
+}
+.cat-btn.active { color:var(--gold); border-bottom-color:var(--gold); }
+.cat-btn:hover { color:var(--gold-light); }
+
+/* CONTENT */
+.content { padding:1.5rem 1rem 3rem; max-width:480px; margin:0 auto; }
+.section { display:none; }
+.section.active { display:block; }
+.section-title {
+  font-size:0.73rem; font-weight:500; color:var(--gold);
+  letter-spacing:3px; margin-bottom:1.2rem; padding-bottom:0.5rem;
+  border-bottom:1px solid rgba(201,168,76,0.2);
+  display:flex; align-items:center; gap:0.6rem;
+}
+.section-title::after { content:''; flex:1; height:1px; background:rgba(201,168,76,0.15); }
+
+/* MENU ITEM */
+.menu-item {
+  background:var(--dark2); border:1px solid rgba(201,168,76,0.1);
+  border-radius:14px; padding:1.1rem 1.2rem; margin-bottom:0.8rem;
+  display:flex; align-items:center; gap:1rem;
+  transition:border-color 0.2s,transform 0.15s;
+}
+.menu-item:hover { border-color:rgba(201,168,76,0.3); transform:translateY(-1px); }
+.item-icon {
+  font-size:1.8rem; width:46px; height:46px;
+  display:flex; align-items:center; justify-content:center;
+  background:rgba(201,168,76,0.08); border-radius:10px; flex-shrink:0;
+}
+.item-info { flex:1; }
+.item-name { font-size:var(--fs); font-weight:700; color:var(--cream); margin-bottom:0.2rem; }
+.item-desc { font-size:0.78rem; color:var(--muted); font-weight:300; line-height:1.5; }
+.item-right { display:flex; flex-direction:column; align-items:flex-end; gap:4px; flex-shrink:0; }
+.item-price { font-size:1rem; font-weight:700; color:var(--gold); white-space:nowrap; }
+.badge {
+  font-size:0.63rem; background:rgba(201,168,76,0.15); color:var(--gold);
+  border:1px solid rgba(201,168,76,0.3); border-radius:20px;
+  padding:2px 8px; font-weight:500; white-space:nowrap;
+}
+.badge.spicy { background:rgba(200,60,30,0.12); color:#E07060; border-color:rgba(200,60,30,0.25); }
+
+/* DRINKS */
+.drink-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:0.7rem; }
+.drink-card {
+  background:var(--dark2); border:1px solid rgba(201,168,76,0.1);
+  border-radius:14px; padding:1rem; text-align:center; transition:border-color 0.2s;
+}
+.drink-card:hover { border-color:rgba(201,168,76,0.3); }
+.drink-icon { font-size:1.8rem; margin-bottom:0.5rem; display:block; }
+.drink-name { font-size:0.85rem; font-weight:600; color:var(--cream); margin-bottom:0.2rem; }
+.drink-price { font-size:0.85rem; font-weight:700; color:var(--gold); }
+
+/* SOCIAL */
+.social-link {
+  display:flex; align-items:center; gap:1rem;
+  background:var(--dark2); border:1px solid rgba(201,168,76,0.1);
+  border-radius:14px; padding:1rem 1.2rem; margin-bottom:0.8rem;
+  text-decoration:none; transition:border-color 0.2s,transform 0.15s;
+}
+.social-link:hover { border-color:rgba(201,168,76,0.35); transform:translateY(-1px); }
+.social-icon { width:46px; height:46px; border-radius:12px; display:flex; align-items:center; justify-content:center; flex-shrink:0; overflow:hidden; }
+.social-info { flex:1; }
+.social-name { font-size:1rem; font-weight:700; color:var(--cream); margin-bottom:0.15rem; }
+.social-desc { font-size:0.78rem; color:var(--muted); font-weight:300; }
+.social-arrow { color:var(--gold); font-size:1.1rem; flex-shrink:0; }
+
+/* CONTACT */
+.contact-card { background:var(--dark2); border:1px solid rgba(201,168,76,0.1); border-radius:14px; padding:1.2rem; margin-bottom:0.8rem; }
+.contact-card-title { font-size:0.68rem; color:var(--gold); letter-spacing:2px; text-transform:uppercase; margin-bottom:0.8rem; font-weight:500; }
+.contact-row { display:flex; align-items:flex-start; gap:0.7rem; padding:0.5rem 0; border-bottom:1px solid rgba(201,168,76,0.07); font-size:0.9rem; }
+.contact-row:last-child { border-bottom:none; }
+.contact-icon { font-size:1rem; flex-shrink:0; margin-top:2px; }
+.contact-text { color:var(--cream); line-height:1.6; }
+.hours-row { display:flex; justify-content:space-between; align-items:baseline; padding:0.35rem 0; border-bottom:1px solid rgba(201,168,76,0.06); font-size:0.86rem; }
+.hours-row:last-child { border-bottom:none; }
+.day-label { color:var(--muted); font-weight:400; }
+.hour-val { color:var(--cream); font-weight:500; }
+.hour-val.closed { color:#E07060; }
+.kosher-full {
+  display:flex; align-items:center; gap:0.6rem;
+  background:rgba(201,168,76,0.08); border:1px solid rgba(201,168,76,0.25);
+  border-radius:12px; padding:0.8rem 1rem; margin-bottom:0.8rem;
+  font-size:0.9rem; color:var(--gold); font-weight:500;
+}
+
+/* FOOTER */
+.footer { text-align:center; padding:2rem 1rem; border-top:1px solid rgba(201,168,76,0.1); color:var(--muted); font-size:0.75rem; letter-spacing:1px; }
+.footer span { color:var(--gold); }
+</style>
+</head>
+<body id="bodyRoot">
+
+<!-- PROMO OVERLAY -->
+<div class="promo-overlay" id="promoOverlay">
+  <div class="promo-box">
+    <span class="promo-star">🎉</span>
+    <div class="promo-title" id="promoTitle">לקוחות יקרים!</div>
+    <div class="promo-body" id="promoBody">
+      בהזמנה במקום של <strong>יותר משלוש מנות</strong> עם שתייה וציפס —
+      תקבלו <strong>הנחה של 10%!</strong><br><br>
+      לשאלות ובירורים ניתן לשאול את הקופאי או לפנות אלינו בוואטסאפ:
+    </div>
+    <a class="promo-wa" href="https://wa.me/972542657575" target="_blank">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+      <span id="promoWAtext">054-265-7575</span>
+    </a>
+    <button class="promo-skip" id="promoSkip" onclick="document.getElementById('promoOverlay').style.display='none'">המשך לתפריט ›</button>
+  </div>
+</div>
+
+<!-- ACCESSIBILITY TOGGLE -->
+<button class="acc-toggle" onclick="document.getElementById('accPanel').classList.toggle('open')" aria-label="נגישות">♿</button>
+
+<!-- ACCESSIBILITY PANEL -->
+<div class="acc-panel" id="accPanel">
+  <div class="acc-panel-title">
+    <span id="accTitle">נגישות ושפה</span>
+    <button class="acc-close" onclick="document.getElementById('accPanel').classList.remove('open')">✕</button>
+  </div>
+  <div class="acc-section-label" id="accLabelText">גודל טקסט</div>
+  <button class="acc-btn active" id="btnFontNorm" onclick="setFont('normal')"><span class="icon">A</span><span id="btnFontNormTxt">גודל רגיל</span></button>
+  <button class="acc-btn" id="btnFontBig" onclick="setFont('big')"><span class="icon">A+</span><span id="btnFontBigTxt">גודל גדול</span></button>
+  <button class="acc-btn" id="btnFontBigger" onclick="setFont('bigger')"><span class="icon">A++</span><span id="btnFontBiggerTxt">גודל מאוד גדול</span></button>
+  <div class="acc-section-label" id="accLabelContrast">ניגודיות</div>
+  <button class="acc-btn" id="btnContrast" onclick="document.getElementById('bodyRoot').classList.toggle('high-contrast');this.classList.toggle('active')"><span class="icon">◑</span><span id="btnContrastTxt">ניגודיות גבוהה</span></button>
+  <div class="acc-section-label" id="accLabelLang">שפה</div>
+  <button class="acc-btn active" id="btnHe" onclick="setLang('he')"><span>🇮🇱</span> <span>עברית</span></button>
+  <button class="acc-btn" id="btnAr" onclick="setLang('ar')"><span>🇸🇦</span> <span>العربية</span></button>
+  <button class="acc-btn" id="btnEn" onclick="setLang('en')"><span>🇬🇧</span> <span>English</span></button>
+</div>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="kosher-badge">✡ <span id="kosherText">כשר בהשגחת הרבנות</span></div>
+  <div class="logo-ring"><div class="logo-flame">🔥</div></div>
+  <div class="restaurant-name" id="restName">פיתות על האש</div>
+  <div class="restaurant-sub" id="restSub">מסעדה ישראלית מסורתית</div>
+  <div class="qr-section">
+    <div class="qr-wrapper"><div id="qrcode"></div><div class="qr-logo-overlay">🔥</div></div>
+    <div class="qr-label" id="qrLabel">סרוק לתפריט המלא</div>
+  </div>
+</div>
+
+<!-- CAT BAR -->
+<div class="cat-bar">
+  <button class="cat-btn active" id="cat-starters" onclick="showSection('starters',this)">ראשונות</button>
+  <button class="cat-btn" id="cat-pitas" onclick="showSection('pitas',this)">פיתות</button>
+  <button class="cat-btn" id="cat-mix" onclick="showSection('mix',this)">פיתות מיקס</button>
+  <button class="cat-btn" id="cat-lafot" onclick="showSection('lafot',this)">לאפות</button>
+  <button class="cat-btn" id="cat-salads" onclick="showSection('salads',this)">סלטים</button>
+  <button class="cat-btn" id="cat-drinks" onclick="showSection('drinks',this)">שתייה</button>
+  <button class="cat-btn" id="cat-social" onclick="showSection('social',this)">הזמנה</button>
+  <button class="cat-btn" id="cat-contact" onclick="showSection('contact',this)">צור קשר</button>
+</div>
+
+<!-- CONTENT -->
+<div class="content">
+
+  <!-- STARTERS -->
+  <div class="section active" id="starters">
+    <div class="section-title" id="sec-starters">ראשונות</div>
+    <div class="menu-item">
+      <div class="item-icon">🍟</div>
+      <div class="item-info"><div class="item-name" id="s1n">ציפס</div><div class="item-desc" id="s1d">ציפס פריך בהכנה טרייה, מלח גס</div></div>
+      <div class="item-right"><div class="item-price">₪22</div></div>
+    </div>
+    <div class="menu-item">
+      <div class="item-icon">🥔</div>
+      <div class="item-info"><div class="item-name" id="s2n">תפוח אדמה מדורה</div><div class="item-desc" id="s2d">תפוח אדמה אפוי על הגחלים, חמאה, שמנת חמוצה</div></div>
+      <div class="item-right"><div class="item-price">₪28</div><span class="badge" id="s2b">ממליצים</span></div>
+    </div>
+    <div class="menu-item">
+      <div class="item-icon">🫓</div>
+      <div class="item-info"><div class="item-name" id="s3n">לחמג׳ון</div><div class="item-desc" id="s3d">בצק דק עם בשר טחון מתובל, עגבנייה, פלפל, פטרוזיליה</div></div>
+      <div class="item-right"><div class="item-price">₪34</div></div>
+    </div>
+  </div>
+
+  <!-- PITAS -->
+  <div class="section" id="pitas">
+    <div class="section-title" id="sec-pitas">פיתות</div>
+    <div class="menu-item"><div class="item-icon">🐔</div><div class="item-info"><div class="item-name" id="p1n">פיתה פרגית</div><div class="item-desc" id="p1d">פרגית על הגחלים, סלטים, טחינה, חריף</div></div><div class="item-right"><div class="item-price">₪52</div></div></div>
+    <div class="menu-item"><div class="item-icon">🔥</div><div class="item-info"><div class="item-name" id="p2n">פיתה קבב</div><div class="item-desc" id="p2d">קבב בשר בקר טרי, בצל, פטרוזיליה, שיפודון</div></div><div class="item-right"><div class="item-price">₪56</div><span class="badge" id="p2b">הטוב ביותר</span></div></div>
+    <div class="menu-item"><div class="item-icon">🥩</div><div class="item-info"><div class="item-name" id="p3n">פיתה אנטרקוט</div><div class="item-desc" id="p3d">אנטרקוט פרסה עדינה, ירקות צלויים</div></div><div class="item-right"><div class="item-price">₪75</div><span class="badge" id="p3b">פרמיום</span></div></div>
+    <div class="menu-item"><div class="item-icon">🫀</div><div class="item-info"><div class="item-name" id="p4n">פיתה כבד</div><div class="item-desc" id="p4d">כבד עוף מוקפץ, בצל קרמלי, פפריקה מעושנת</div></div><div class="item-right"><div class="item-price">₪48</div></div></div>
+    <div class="menu-item"><div class="item-icon">❤️</div><div class="item-info"><div class="item-name" id="p5n">פיתה לבבות</div><div class="item-desc" id="p5d">לבבות עוף שלמים, בצל ירוק, טחינה גולמית</div></div><div class="item-right"><div class="item-price">₪49</div></div></div>
+    <div class="menu-item"><div class="item-icon">🌿</div><div class="item-info"><div class="item-name" id="p6n">פיתה חלויאת</div><div class="item-desc" id="p6d">חלויאת ירושלמי, גבינה בולגרית, זיתים, עשבי תיבול</div></div><div class="item-right"><div class="item-price">₪44</div><span class="badge" id="p6b">צמחוני</span></div></div>
+  </div>
+
+  <!-- MIX -->
+  <div class="section" id="mix">
+    <div class="section-title" id="sec-mix">פיתות מיקס</div>
+    <div class="menu-item"><div class="item-icon">🔥</div><div class="item-info"><div class="item-name" id="m1n">פיתה מיקס קבב מרגז</div><div class="item-desc" id="m1d">שילוב קבב בקר ומרגז מתובל, סלטים, טחינה</div></div><div class="item-right"><div class="item-price">₪59</div></div></div>
+    <div class="menu-item"><div class="item-icon">🍗</div><div class="item-info"><div class="item-name" id="m2n">פיתה מיקס קבב פרגית</div><div class="item-desc" id="m2d">שילוב קבב בקר ופרגית על הגחלים, סלטים, חריף</div></div><div class="item-right"><div class="item-price">₪59</div><span class="badge" id="m2b">פופולרי</span></div></div>
+    <div class="menu-item"><div class="item-icon">🐔</div><div class="item-info"><div class="item-name" id="m3n">פיתה מיקס פרגית מרגז</div><div class="item-desc" id="m3d">שילוב פרגית ומרגז, ירקות צלויים, טחינה גולמית</div></div><div class="item-right"><div class="item-price">₪59</div></div></div>
+    <div class="menu-item"><div class="item-icon">❤️</div><div class="item-info"><div class="item-name" id="m4n">פיתה מיקס פרגית כבד עוף</div><div class="item-desc" id="m4d">שילוב פרגית וכבד עוף מוקפץ, בצל קרמלי, ממרח חמוץ</div></div><div class="item-right"><div class="item-price">₪59</div></div></div>
+  </div>
+
+  <!-- LAFOT -->
+  <div class="section" id="lafot">
+    <div class="section-title" id="sec-lafot">לאפות</div>
+    <div class="menu-item"><div class="item-icon">🐔</div><div class="item-info"><div class="item-name" id="l1n">לאפה פרגית</div><div class="item-desc" id="l1d">לאפה טרייה עם פרגית על הגחלים, סלטים, טחינה, חריף</div></div><div class="item-right"><div class="item-price">₪55</div><span class="badge" id="l1b">ממליצים</span></div></div>
+    <div class="menu-item"><div class="item-icon">🔥</div><div class="item-info"><div class="item-name" id="l2n">לאפה קבב</div><div class="item-desc" id="l2d">לאפה טרייה עם קבב בשר בקר, בצל, פטרוזיליה</div></div><div class="item-right"><div class="item-price">₪58</div></div></div>
+    <div class="menu-item"><div class="item-icon">🫀</div><div class="item-info"><div class="item-name" id="l3n">לאפה כבד עוף</div><div class="item-desc" id="l3d">לאפה טרייה עם כבד עוף מוקפץ, בצל קרמלי, פפריקה</div></div><div class="item-right"><div class="item-price">₪52</div></div></div>
+  </div>
+
+  <!-- SALADS -->
+  <div class="section" id="salads">
+    <div class="section-title" id="sec-salads">סלטים</div>
+    <div class="menu-item"><div class="item-icon">🥗</div><div class="item-info"><div class="item-name" id="sl1n">סלט ירושלמי</div><div class="item-desc" id="sl1d">מלפפון, עגבנייה, בצל, פלפל, לימון, שמן זית</div></div><div class="item-right"><div class="item-price">₪22</div></div></div>
+    <div class="menu-item"><div class="item-icon">🍆</div><div class="item-info"><div class="item-name" id="sl2n">סלט חצילים על האש</div><div class="item-desc" id="sl2d">חצילים שרופים, שום, לימון, פטרוזיליה, שמן זית</div></div><div class="item-right"><div class="item-price">₪24</div></div></div>
+    <div class="menu-item"><div class="item-icon">🌶️</div><div class="item-info"><div class="item-name" id="sl3n">סלט חריף מוקנה</div><div class="item-desc" id="sl3d">פלפלים מוקנים, כוסברה, שום, לימון</div></div><div class="item-right"><div class="item-price">₪20</div><span class="badge spicy" id="sl3b">חריף מאוד</span></div></div>
+    <div class="menu-item"><div class="item-icon">🥕</div><div class="item-info"><div class="item-name" id="sl4n">גזר מרוקאי</div><div class="item-desc" id="sl4d">גזר מבושל בכמון, חרישה, לימון וכוסברה</div></div><div class="item-right"><div class="item-price">₪18</div></div></div>
+    <div class="menu-item"><div class="item-icon">🫒</div><div class="item-info"><div class="item-name" id="sl5n">סלט זיתים ביתי</div><div class="item-desc" id="sl5d">זיתי קלמטה, פלפל אדום, שום, עשבי תיבול</div></div><div class="item-right"><div class="item-price">₪19</div></div></div>
+    <div class="menu-item"><div class="item-icon">🧆</div><div class="item-info"><div class="item-name" id="sl6n">5 סלטים לבחירה</div><div class="item-desc" id="sl6d">מגוון סלטים של הבית עם פיתה טרייה</div></div><div class="item-right"><div class="item-price">₪55</div><span class="badge" id="sl6b">כדאי</span></div></div>
+  </div>
+
+  <!-- DRINKS -->
+  <div class="section" id="drinks">
+    <div class="section-title" id="sec-drinks">שתייה</div>
+    <div class="drink-grid">
+      <div class="drink-card"><span class="drink-icon">🥤</span><div class="drink-name" id="dr1">קולה / ספרייט / פאנטה</div><div class="drink-price">₪12</div></div>
+      <div class="drink-card"><span class="drink-icon">💧</span><div class="drink-name" id="dr2">מים מינרלים</div><div class="drink-price">₪8</div></div>
+    </div>
+  </div>
+
+  <!-- SOCIAL -->
+  <div class="section" id="social">
+    <div class="section-title" id="sec-social">הזמינו עכשיו</div>
+    <a href="https://www.10bis.co.il/next/restaurants/menu/delivery/45589/%D7%90%D7%A1%D7%99-%D7%94%D7%9E%D7%A2%D7%9E%D7%99%D7%A1" target="_blank" class="social-link">
+      <div class="social-icon" style="background:#E8462A;"><svg width="26" height="26" viewBox="0 0 40 40"><rect width="40" height="40" rx="8" fill="#E8462A"/><text x="20" y="28" text-anchor="middle" fill="white" font-size="20" font-family="Arial" font-weight="700">10</text></svg></div>
+      <div class="social-info"><div class="social-name">10bis</div><div class="social-desc" id="ord1">הזמנה דרך תן ביס</div></div>
+      <div class="social-arrow">←</div>
+    </a>
+    <a href="https://wolt.com/he/isr/rishon-lezion-hashfela-area/restaurant/pita-pita-rishon-lezion" target="_blank" class="social-link">
+      <div class="social-icon" style="background:#009DE0;"><svg width="26" height="26" viewBox="0 0 40 40"><rect width="40" height="40" rx="8" fill="#009DE0"/><text x="20" y="28" text-anchor="middle" fill="white" font-size="13" font-family="Arial" font-weight="700">Wolt</text></svg></div>
+      <div class="social-info"><div class="social-name">Wolt</div><div class="social-desc" id="ord2">הזמנה דרך וולט</div></div>
+      <div class="social-arrow">←</div>
+    </a>
+    <a href="https://www.mishloha.co.il/r/%D7%A4%D7%99%D7%AA%D7%94%20%D7%A4%D7%99%D7%A7%D7%A0%D7%99%D7%A7%20%D7%90%D7%A1%D7%99%20%D7%94%D7%9E%D7%A2%D7%9E%D7%99%D7%A1%20%D7%A8%D7%90%D7%A9%D7%95%D7%9F%20%D7%9C%D7%A6%D7%99%D7%95%D7%9F#!/rest/623462/menu" target="_blank" class="social-link">
+      <div class="social-icon" style="background:#F7941D;"><svg width="26" height="26" viewBox="0 0 40 40"><rect width="40" height="40" rx="8" fill="#F7941D"/><text x="20" y="26" text-anchor="middle" fill="white" font-size="10" font-family="Arial" font-weight="700">משלוחה</text></svg></div>
+      <div class="social-info"><div class="social-name">משלוחה</div><div class="social-desc" id="ord3">הזמנה דרך משלוחה</div></div>
+      <div class="social-arrow">←</div>
+    </a>
+    <a href="https://www.instagram.com/asi_hamaamis/" target="_blank" class="social-link">
+      <div class="social-icon" style="background:linear-gradient(135deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888);"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg></div>
+      <div class="social-info"><div class="social-name">Instagram</div><div class="social-desc" id="ord4">עקבו אחרינו @asi_hamaamis</div></div>
+      <div class="social-arrow">←</div>
+    </a>
+    <a href="https://easy.co.il/page/26804339" target="_blank" class="social-link">
+      <div class="social-icon" style="background:#2563EB;"><svg width="26" height="26" viewBox="0 0 40 40"><rect width="40" height="40" rx="8" fill="#2563EB"/><text x="20" y="26" text-anchor="middle" fill="white" font-size="10" font-family="Arial" font-weight="700">easy</text></svg></div>
+      <div class="social-info"><div class="social-name">Easy</div><div class="social-desc" id="ord5">פרופיל העסק שלנו</div></div>
+      <div class="social-arrow">←</div>
+    </a>
+  </div>
+
+  <!-- CONTACT -->
+  <div class="section" id="contact">
+    <div class="section-title" id="sec-contact">צור קשר</div>
+    <div class="kosher-full"><span style="font-size:1.3rem;">✡</span><span id="kosherFullText">כשר בהשגחת הרבנות</span></div>
+    <div class="contact-card">
+      <div class="contact-card-title" id="ctTitle1">כתובת ומיקום</div>
+      <div class="contact-row"><span class="contact-icon">📍</span><span class="contact-text" id="ctAddr">יהודה הרב חיים דוד הלוי 3, ראשון לציון</span></div>
+      <div class="contact-row"><span class="contact-icon">📞</span><a href="tel:0542657575" style="color:var(--gold);text-decoration:none;font-size:0.9rem;" id="ctPhone">054-265-7575</a></div>
+      <div class="contact-row"><span class="contact-icon">💬</span><a href="https://wa.me/972542657575" target="_blank" style="color:#25D366;text-decoration:none;font-size:0.9rem;" id="ctWA">וואטסאפ: 054-265-7575</a></div>
+    </div>
+    <div class="contact-card">
+      <div class="contact-card-title" id="ctTitle2">שעות פעילות</div>
+      <div class="hours-row"><span class="day-label" id="hd1">ראשון – חמישי</span><span class="hour-val">10:00 – 23:00</span></div>
+      <div class="hours-row"><span class="day-label" id="hd2">שישי וערבי חג</span><span class="hour-val" id="hv2">10:00 – שעה לפני כניסת שבת / חג</span></div>
+      <div class="hours-row"><span class="day-label" id="hd3">מוצאי שבת</span><span class="hour-val closed" id="hv3">סגור</span></div>
+      <div class="hours-row" style="border-top:1px solid rgba(201,168,76,0.12);margin-top:4px;padding-top:8px;"><span class="contact-text" style="font-size:0.78rem;color:var(--muted);" id="ctNote">* בכפוף לגמר המלאי</span></div>
+    </div>
+    <a href="https://wa.me/972542657575" target="_blank" class="social-link">
+      <div class="social-icon" style="background:#25D366;"><svg width="22" height="22" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg></div>
+      <div class="social-info"><div class="social-name" id="waName">שלחו לנו הודעה</div><div class="social-desc" id="waDesc">זמינים לכל שאלה בוואטסאפ</div></div>
+      <div class="social-arrow">←</div>
+    </a>
+  </div>
+
+</div>
+
+<div class="footer">
+  <div id="footerTax">כל המחירים כוללים מע"מ</div>
+  <div style="margin-top:4px;" id="footerBon">תיאבון טוב <span>❤️</span></div>
+</div>
+
+<script>
+new QRCode(document.getElementById('qrcode'),{text:window.location.href,width:140,height:140,colorDark:'#C9A84C',colorLight:'#1A1208',correctLevel:QRCode.CorrectLevel.H});
+
+function showSection(id,btn){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.cat-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+  btn.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'});
+}
+
+function setFont(size){
+  document.getElementById('bodyRoot').classList.remove('big-text','bigger-text');
+  if(size==='big') document.getElementById('bodyRoot').classList.add('big-text');
+  if(size==='bigger') document.getElementById('bodyRoot').classList.add('bigger-text');
+  ['btnFontNorm','btnFontBig','btnFontBigger'].forEach(b=>document.getElementById(b).classList.remove('active'));
+  document.getElementById(size==='normal'?'btnFontNorm':size==='big'?'btnFontBig':'btnFontBigger').classList.add('active');
+}
+
+const T={
+  he:{dir:'rtl',lang:'he',promoTitle:'לקוחות יקרים!',promoBody:'בהזמנה במקום של <strong>יותר משלוש מנות</strong> עם שתייה וציפס — תקבלו <strong>הנחה של 10%!</strong><br><br>לשאלות ובירורים ניתן לשאול את הקופאי או לפנות אלינו בוואטסאפ:',promoSkip:'המשך לתפריט ›',kosherText:'כשר בהשגחת הרבנות',restName:'פיתות על האש',restSub:'מסעדה ישראלית מסורתית',qrLabel:'סרוק לתפריט המלא',cats:['ראשונות','פיתות','פיתות מיקס','לאפות','סלטים','שתייה','הזמנה','צור קשר'],secs:['ראשונות','פיתות','פיתות מיקס','לאפות','סלטים','שתייה','הזמינו עכשיו','צור קשר'],accTitle:'נגישות ושפה',accLabelText:'גודל טקסט',accLabelContrast:'ניגודיות',accLabelLang:'שפה',btnFontNormTxt:'גודל רגיל',btnFontBigTxt:'גודל גדול',btnFontBiggerTxt:'גודל מאוד גדול',btnContrastTxt:'ניגודיות גבוהה',s1n:'ציפס',s1d:'ציפס פריך בהכנה טרייה, מלח גס',s2n:'תפוח אדמה מדורה',s2d:'תפוח אדמה אפוי על הגחלים, חמאה, שמנת חמוצה',s2b:'ממליצים',s3n:'לחמג׳ון',s3d:'בצק דק עם בשר טחון מתובל, עגבנייה, פלפל, פטרוזיליה',p1n:'פיתה פרגית',p1d:'פרגית על הגחלים, סלטים, טחינה, חריף',p2n:'פיתה קבב',p2d:'קבב בשר בקר טרי, בצל, פטרוזיליה, שיפודון',p2b:'הטוב ביותר',p3n:'פיתה אנטרקוט',p3d:'אנטרקוט פרסה עדינה, ירקות צלויים',p3b:'פרמיום',p4n:'פיתה כבד',p4d:'כבד עוף מוקפץ, בצל קרמלי, פפריקה מעושנת',p5n:'פיתה לבבות',p5d:'לבבות עוף שלמים, בצל ירוק, טחינה גולמית',p6n:'פיתה חלויאת',p6d:'חלויאת ירושלמי, גבינה בולגרית, זיתים, עשבי תיבול',p6b:'צמחוני',m1n:'פיתה מיקס קבב מרגז',m1d:'שילוב קבב בקר ומרגז מתובל, סלטים, טחינה',m2n:'פיתה מיקס קבב פרגית',m2d:'שילוב קבב בקר ופרגית על הגחלים, סלטים, חריף',m2b:'פופולרי',m3n:'פיתה מיקס פרגית מרגז',m3d:'שילוב פרגית ומרגז, ירקות צלויים, טחינה גולמית',m4n:'פיתה מיקס פרגית כבד עוף',m4d:'שילוב פרגית וכבד עוף מוקפץ, בצל קרמלי, ממרח חמוץ',l1n:'לאפה פרגית',l1d:'לאפה טרייה עם פרגית על הגחלים, סלטים, טחינה, חריף',l1b:'ממליצים',l2n:'לאפה קבב',l2d:'לאפה טרייה עם קבב בשר בקר, בצל, פטרוזיליה',l3n:'לאפה כבד עוף',l3d:'לאפה טרייה עם כבד עוף מוקפץ, בצל קרמלי, פפריקה',sl1n:'סלט ירושלמי',sl1d:'מלפפון, עגבנייה, בצל, פלפל, לימון, שמן זית',sl2n:'סלט חצילים על האש',sl2d:'חצילים שרופים, שום, לימון, פטרוזיליה, שמן זית',sl3n:'סלט חריף מוקנה',sl3d:'פלפלים מוקנים, כוסברה, שום, לימון',sl3b:'חריף מאוד',sl4n:'גזר מרוקאי',sl4d:'גזר מבושל בכמון, חרישה, לימון וכוסברה',sl5n:'סלט זיתים ביתי',sl5d:'זיתי קלמטה, פלפל אדום, שום, עשבי תיבול',sl6n:'5 סלטים לבחירה',sl6d:'מגוון סלטים של הבית עם פיתה טרייה',sl6b:'כדאי',dr1:'קולה / ספרייט / פאנטה',dr2:'מים מינרלים',ord1:'הזמנה דרך תן ביס',ord2:'הזמנה דרך וולט',ord3:'הזמנה דרך משלוחה',ord4:'עקבו אחרינו @asi_hamaamis',ord5:'פרופיל העסק שלנו',kosherFullText:'כשר בהשגחת הרבנות',ctTitle1:'כתובת ומיקום',ctTitle2:'שעות פעילות',ctAddr:'יהודה הרב חיים דוד הלוי 3, ראשון לציון',ctPhone:'054-265-7575',ctWA:'וואטסאפ: 054-265-7575',hd1:'ראשון – חמישי',hd2:'שישי וערבי חג',hd3:'מוצאי שבת',hv2:'10:00 – שעה לפני כניסת שבת / חג',hv3:'סגור',ctNote:'* בכפוף לגמר המלאי',waName:'שלחו לנו הודעה',waDesc:'זמינים לכל שאלה בוואטסאפ',footerTax:'כל המחירים כוללים מע"מ',footerBon:'תיאבון טוב'},
+  ar:{dir:'rtl',lang:'ar',promoTitle:'عملاؤنا الأعزاء!',promoBody:'عند الطلب في المكان <strong>أكثر من ثلاثة أصناف</strong> مع مشروب وبطاطا — ستحصلون على <strong>خصم 10%!</strong><br><br>للاستفسار يمكنكم سؤال الصندوق أو التواصل عبر واتساب:',promoSkip:'تابع إلى القائمة ›',kosherText:'حلال بإشراف الحاخامية',restName:'بيتا على الجمر',restSub:'مطعم إسرائيلي تقليدي',qrLabel:'امسح للقائمة الكاملة',cats:['المقبلات','بيتا','بيتا ميكس','لفة','السلطات','المشروبات','الطلب','تواصل'],secs:['المقبلات','بيتا','بيتا ميكس','لفة','السلطات','المشروبات','اطلب الآن','تواصل معنا'],accTitle:'إمكانية الوصول واللغة',accLabelText:'حجم الخط',accLabelContrast:'التباين',accLabelLang:'اللغة',btnFontNormTxt:'حجم عادي',btnFontBigTxt:'حجم كبير',btnFontBiggerTxt:'حجم أكبر',btnContrastTxt:'تباين عالٍ',s1n:'بطاطا مقلية',s1d:'بطاطا مقرمشة طازجة، ملح خشن',s2n:'بطاطا مشوية',s2d:'بطاطا مشوية على الجمر، زبدة، قشدة حامضة',s2b:'ننصح به',s3n:'لحم عجين',s3d:'عجينة رفيعة باللحم المفروم المتبل، طماطم، فلفل',p1n:'بيتا فراخ',p1d:'فراخ مشوية على الجمر، سلطات، طحينة، حار',p2n:'بيتا كباب',p2d:'كباب لحم بقري طازج، بصل، بقدونس',p2b:'الأفضل',p3n:'بيتا أنتريكوت',p3d:'أنتريكوت طري، خضار مشوي',p3b:'مميز',p4n:'بيتا كبدة',p4d:'كبدة دجاج مقلية، بصل كراميل، بابريكا مدخنة',p5n:'بيتا قلوب',p5d:'قلوب دجاج كاملة، بصل أخضر، طحينة خام',p6n:'بيتا حلوم',p6d:'حلوم مقدسي، جبنة بلغارية، زيتون، أعشاب',p6b:'نباتي',m1n:'ميكس كباب مرقاز',m1d:'مزيج كباب بقري ومرقاز متبل، سلطات، طحينة',m2n:'ميكس كباب فراخ',m2d:'مزيج كباب بقري وفراخ مشوية، سلطات، حار',m2b:'شعبي',m3n:'ميكس فراخ مرقاز',m3d:'مزيج فراخ ومرقاز، خضار مشوي، طحينة خام',m4n:'ميكس فراخ كبدة',m4d:'مزيج فراخ وكبدة دجاج مقلية، بصل كراميل',l1n:'لفة فراخ',l1d:'لفة طازجة مع فراخ مشوية، سلطات، طحينة، حار',l1b:'ننصح به',l2n:'لفة كباب',l2d:'لفة طازجة مع كباب لحم بقري، بصل، بقدونس',l3n:'لفة كبدة دجاج',l3d:'لفة طازجة مع كبدة دجاج مقلية، بصل كراميل، بابريكا',sl1n:'سلطة قدس',sl1d:'خيار، طماطم، بصل، فلفل، ليمون، زيت زيتون',sl2n:'سلطة باذنجان',sl2d:'باذنجان محروق، ثوم، ليمون، بقدونس، زيت زيتون',sl3n:'سلطة حارة',sl3d:'فلفل محمر، كزبرة، ثوم، ليمون',sl3b:'حار جداً',sl4n:'جزر مغربي',sl4d:'جزر مطبوخ بالكمون، هريسة، ليمون وكزبرة',sl5n:'سلطة زيتون',sl5d:'زيتون كلاماتا، فلفل أحمر، ثوم، أعشاب',sl6n:'5 سلطات بالاختيار',sl6d:'تشكيلة من سلطات البيت مع خبز طازج',sl6b:'يستحق',dr1:'كوكا / سبرايت / فانتا',dr2:'مياه معدنية',ord1:'طلب عبر Ten Bis',ord2:'طلب عبر Wolt',ord3:'طلب عبر Mishloha',ord4:'تابعونا @asi_hamaamis',ord5:'صفحة الأعمال',kosherFullText:'حلال بإشراف الحاخامية',ctTitle1:'العنوان والموقع',ctTitle2:'ساعات العمل',ctAddr:'شارع يهودا هراف حاييم دافيد هاليفي 3، ريشون لتسيون',ctPhone:'054-265-7575',ctWA:'واتساب: 054-265-7575',hd1:'الأحد – الخميس',hd2:'الجمعة وعشية الأعياد',hd3:'بعد الشبات',hv2:'10:00 – ساعة قبل دخول الشبات / العيد',hv3:'مغلق',ctNote:'* حسب توفر المخزون',waName:'راسلونا',waDesc:'متاحون لأي استفسار عبر واتساب',footerTax:'جميع الأسعار شاملة الضريبة',footerBon:'بالهناء والشفاء'},
+  en:{dir:'ltr',lang:'en',promoTitle:'Dear Customers!',promoBody:'When ordering <strong>more than 3 dishes</strong> with a drink and fries — get a <strong>10% discount!</strong><br><br>For questions, ask the cashier or reach us on WhatsApp:',promoSkip:'Go to menu ›',kosherText:'Kosher — Certified by the Rabbinate',restName:'Pitot Al HaAsh',restSub:'Traditional Israeli Restaurant',qrLabel:'Scan for full menu',cats:['Starters','Pitas','Mix Pitas','Lafot','Salads','Drinks','Order','Contact'],secs:['Starters','Pitas','Mix Pitas','Lafot','Salads','Drinks','Order Now','Contact Us'],accTitle:'Accessibility & Language',accLabelText:'Text Size',accLabelContrast:'Contrast',accLabelLang:'Language',btnFontNormTxt:'Normal',btnFontBigTxt:'Large',btnFontBiggerTxt:'Extra Large',btnContrastTxt:'High Contrast',s1n:'Fries',s1d:'Crispy fresh-made fries, coarse salt',s2n:'Campfire Potato',s2d:'Baked potato on charcoal, butter, sour cream',s2b:'Recommended',s3n:'Lahmajoun',s3d:'Thin flatbread with spiced minced meat, tomato, pepper, parsley',p1n:'Pita Chicken Thigh',p1d:'Grilled chicken thigh, salads, tahini, hot sauce',p2n:'Pita Kebab',p2d:'Fresh beef kebab, onion, parsley',p2b:'Best Seller',p3n:'Pita Entrecote',p3d:'Tender entrecote slice, grilled vegetables',p3b:'Premium',p4n:'Pita Liver',p4d:'Stir-fried chicken liver, caramelized onion, smoked paprika',p5n:'Pita Hearts',p5d:'Whole chicken hearts, green onion, raw tahini',p6n:'Pita Halloumi',p6d:'Jerusalem halloumi, Bulgarian cheese, olives, herbs',p6b:'Vegetarian',m1n:'Mix Kebab & Merguez',m1d:'Beef kebab & spiced merguez mix, salads, tahini',m2n:'Mix Kebab & Chicken',m2d:'Beef kebab & grilled chicken mix, salads, hot sauce',m2b:'Popular',m3n:'Mix Chicken & Merguez',m3d:'Chicken & merguez mix, grilled vegetables, tahini',m4n:'Mix Chicken & Liver',m4d:'Chicken & stir-fried liver mix, caramelized onion',l1n:'Laffa Chicken',l1d:'Fresh laffa with grilled chicken, salads, tahini, hot sauce',l1b:'Recommended',l2n:'Laffa Kebab',l2d:'Fresh laffa with beef kebab, onion, parsley',l3n:'Laffa Chicken Liver',l3d:'Fresh laffa with stir-fried chicken liver, caramelized onion',sl1n:'Jerusalem Salad',sl1d:'Cucumber, tomato, onion, pepper, lemon, olive oil',sl2n:'Grilled Eggplant Salad',sl2d:'Charred eggplant, garlic, lemon, parsley, olive oil',sl3n:'Spicy Roasted Pepper Salad',sl3d:'Roasted peppers, cilantro, garlic, lemon',sl3b:'Very Spicy',sl4n:'Moroccan Carrot',sl4d:'Cooked carrot with cumin, harissa, lemon and cilantro',sl5n:'House Olive Salad',sl5d:'Kalamata olives, red pepper, garlic, herbs',sl6n:'5 Salads of Choice',sl6d:'Assortment of house salads with fresh pita',sl6b:'Great Value',dr1:'Cola / Sprite / Fanta',dr2:'Mineral Water',ord1:'Order via Ten Bis',ord2:'Order via Wolt',ord3:'Order via Mishloha',ord4:'Follow us @asi_hamaamis',ord5:'Business Profile',kosherFullText:'Kosher — Certified by the Rabbinate',ctTitle1:'Address & Location',ctTitle2:'Opening Hours',ctAddr:'Yehuda HaRav Haim David Halevi 3, Rishon LeZion',ctPhone:'054-265-7575',ctWA:'WhatsApp: 054-265-7575',hd1:'Sun – Thu',hd2:'Friday & Erev Chag',hd3:'Motzash (Saturday night)',hv2:'10:00 – 1 hr before Shabbat / Holiday',hv3:'Closed',ctNote:'* Subject to stock availability',waName:'Send us a message',waDesc:'Available on WhatsApp for any question',footerTax:'All prices include VAT',footerBon:'Enjoy your meal'}
+};
+
+function setLang(lang){
+  const t=T[lang];
+  document.getElementById('htmlRoot').setAttribute('lang',t.lang);
+  document.getElementById('htmlRoot').setAttribute('dir',t.dir);
+  document.getElementById('bodyRoot').classList.toggle('ltr-lang',t.dir==='ltr');
+  const ids=['promoTitle','promoBody','promoSkip','kosherText','restName','restSub','qrLabel','accTitle','accLabelText','accLabelContrast','accLabelLang','btnFontNormTxt','btnFontBigTxt','btnFontBiggerTxt','btnContrastTxt','s1n','s1d','s2n','s2d','s2b','s3n','s3d','p1n','p1d','p2n','p2d','p2b','p3n','p3d','p3b','p4n','p4d','p5n','p5d','p6n','p6d','p6b','m1n','m1d','m2n','m2d','m2b','m3n','m3d','m4n','m4d','l1n','l1d','l1b','l2n','l2d','l3n','l3d','sl1n','sl1d','sl2n','sl2d','sl3n','sl3d','sl3b','sl4n','sl4d','sl5n','sl5d','sl6n','sl6d','sl6b','dr1','dr2','ord1','ord2','ord3','ord4','ord5','kosherFullText','ctTitle1','ctTitle2','ctAddr','ctPhone','ctWA','hd1','hd2','hd3','hv2','hv3','ctNote','waName','waDesc','footerTax','footerBon'];
+  ids.forEach(id=>{const el=document.getElementById(id);if(el&&t[id]!==undefined){if(id==='promoBody')el.innerHTML=t[id];else el.textContent=t[id];}});
+  const catIds=['starters','pitas','mix','lafot','salads','drinks','social','contact'];
+  catIds.forEach((id,i)=>{const b=document.getElementById('cat-'+id);if(b)b.textContent=t.cats[i];});
+  const secIds=['starters','pitas','mix','lafot','salads','drinks','social','contact'];
+  secIds.forEach((id,i)=>{const el=document.getElementById('sec-'+id);if(el){const tn=el.childNodes[0];if(tn)tn.textContent=t.secs[i];}});
+  ['btnHe','btnAr','btnEn'].forEach(b=>document.getElementById(b).classList.remove('active'));
+  document.getElementById('btn'+lang.charAt(0).toUpperCase()+lang.slice(1)).classList.add('active');
+}
+
+document.getElementById('btnHe').classList.add('active');
+document.getElementById('btnFontNorm').classList.add('active');
+</script>
+</body>
+</html>
